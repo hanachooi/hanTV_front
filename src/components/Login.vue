@@ -55,7 +55,7 @@ const loginForm = reactive({
 });
 
 const goToSignUp = () => {
-  router.push({ name: 'SingUp' }); 
+  router.push({ name: 'SignUp' }); 
 };
 
 const handleLogin = async () => {
@@ -92,7 +92,7 @@ const handleLogin = async () => {
   align-items: center;    /* 수직 중앙 정렬 */
   
   /* 💡 수정: App.vue의 main 태그 높이를 100%로 상속받아 사용 */
-  height: 100%; 
+  min-height: calc(100vh - 80px);
   
   background-color: #121212; 
   color: #fff;

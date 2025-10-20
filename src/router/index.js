@@ -19,7 +19,7 @@ const routes = [
   },
   {
     path: '/sign-up',
-    name: 'SignUp', // 오타 수정
+    name: 'SignUp',
     component: SignUp,
     props: true,
   },
