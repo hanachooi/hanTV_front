@@ -1,64 +1,98 @@
 <template>
   <div class="sidebar">
+    <!-- 상위 메뉴 -->
     <ul class="nav">
       <li>
-        <a class="nav-link top-level-menu" href="/">
+        <a
+          href="javascript:void(0)"
+          class="nav-link top-level-menu"
+          :class="{ 'active-menu': currentMenu === '홈' }"
+          @click="selectMenu('홈', null)"
+        >
           <img src="@/assets/home-icon.png" alt="홈" class="icon" />
           홈
         </a>
       </li>
-      <li>
-        <a class="nav-link top-level-menu active-menu" href="/">
+       <li>
+        <a
+          href="javascript:void(0)"
+          class="nav-link top-level-menu"
+          :class="{ 'active-menu': currentMenu === '전체보기' }"
+          @click="selectMenu('전체보기', null)">
           <img src="@/assets/all-icon.png" alt="전체보기" class="icon" />
           전체보기
         </a>
       </li>
       <li>
-        <a class="nav-link top-level-menu star-menu" href="/popular">
+        <a
+          href="javascript:void(0)"
+          class="nav-link top-level-menu"
+          :class="{ 'active-menu': currentMenu === '인기영상' }"
+          @click="selectMenu('인기영상', null)"
+        >
           <img src="@/assets/star-icon.png" alt="인기영상" class="icon" />
           인기영상
         </a>
       </li>
     </ul>
 
+    <!-- 영화 -->
     <div class="menu-group">
       <div class="menu-header">
         <img src="@/assets/movie-icon.png" alt="영화 아이콘" class="header-icon" />
         영화
       </div>
       <ul class="nav submenu-group">
-        <li><a class="nav-link submenu" href="/movie/korea">한국영화</a></li>
-        <li><a class="nav-link submenu" href="/movie/foreign">해외영화</a></li>
-        <li><a class="nav-link submenu" href="/movie/animation">[극장판] 애니메이션</a></li>
+        <li><a href="javascript:void(0)" class="nav-link submenu" :class="{ 'active-menu': currentMenu === '한국영화' }" @click="selectMenu('한국영화', '한국영화')">한국영화</a></li>
+        <li><a href="javascript:void(0)" class="nav-link submenu" :class="{ 'active-menu': currentMenu === '해외영화' }" @click="selectMenu('해외영화', '해외영화')">해외영화</a></li>
+        <li><a href="javascript:void(0)" class="nav-link submenu" :class="{ 'active-menu': currentMenu === '극장판_애니메이션' }" @click="selectMenu('극장판_애니메이션', '극장판_애니메이션')">[극장판] 애니메이션</a></li>
       </ul>
     </div>
 
+    <!-- 방송프로그램 -->
     <div class="menu-group">
       <div class="menu-header">
         <img src="@/assets/tv-icon.png" alt="방송프로그램 아이콘" class="header-icon" />
         방송프로그램
       </div>
       <ul class="nav submenu-group">
-        <li><a class="nav-link submenu" href="/tv/drama">드라마</a></li>
-        <li><a class="nav-link submenu" href="/tv/foreign-drama">해외드라마</a></li>
-        <li><a class="nav-link submenu" href="/tv/entertainment">예능프로그램</a></li>
-        <li><a class="nav-link submenu" href="/tv/documentary">다큐/시사</a></li>
-        <li><a class="nav-link submenu" href="/tv/animation">애니메이션</a></li>
+        <li><a href="javascript:void(0)" class="nav-link submenu" :class="{ 'active-menu': currentMenu === '드라마' }" @click="selectMenu('드라마', '드라마')">드라마</a></li>
+        <li><a href="javascript:void(0)" class="nav-link submenu" :class="{ 'active-menu': currentMenu === '해외드라마' }" @click="selectMenu('해외드라마', '해외드라마')">해외드라마</a></li>
+        <li><a href="javascript:void(0)" class="nav-link submenu" :class="{ 'active-menu': currentMenu === '예능프로그램' }" @click="selectMenu('예능프로그램', '예능프로그램')">예능프로그램</a></li>
+        <li><a href="javascript:void(0)" class="nav-link submenu" :class="{ 'active-menu': currentMenu === '다큐_시사' }" @click="selectMenu('다큐_시사', '다큐_시사')">다큐/시사</a></li>
+        <li><a href="javascript:void(0)" class="nav-link submenu" :class="{ 'active-menu': currentMenu === '애니메이션' }" @click="selectMenu('애니메이션', '애니메이션')">애니메이션</a></li>
       </ul>
     </div>
 
+    <!-- 추억의 저장소 -->
     <div class="menu-group">
       <div class="menu-header">
         <img src="@/assets/past-icon.png" alt="추억의 저장소 아이콘" class="header-icon" />
         추억의 저장소
       </div>
       <ul class="nav submenu-group">
-        <li><a class="nav-link submenu" href="/archive/drama">추억의 드라마</a></li>
-        <li><a class="nav-link submenu" href="/archive/entertainment">추억의 예능</a></li>
+        <li><a href="javascript:void(0)" class="nav-link submenu" :class="{ 'active-menu': currentMenu === '추억의_드라마' }" @click="selectMenu('추억의_드라마', '추억의_드라마')">추억의 드라마</a></li>
+        <li><a href="javascript:void(0)" class="nav-link submenu" :class="{ 'active-menu': currentMenu === '추억의_예능' }" @click="selectMenu('추억의_예능', '추억의_예능')">추억의 예능</a></li>
       </ul>
     </div>
   </div>
 </template>
+
+<script setup>
+import { ref } from 'vue';
+
+// 현재 선택된 메뉴 (UI 표시용)
+const currentMenu = ref('전체보기');
+
+// 클릭 시 상위 컴포넌트로 enum 값 전달
+const selectMenu = (menuName, subCategory) => {
+  currentMenu.value = menuName;
+  // 메인 콘텐츠 영역에서 API 호출하도록 전달
+  if (window.changeSubCategory) {
+    window.changeSubCategory(subCategory, menuName);
+  }
+};
+</script>
 
 <style scoped>
 /* 폰트 정의: 기존 사용자의 Bold 폰트 정의를 유지합니다. */

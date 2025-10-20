@@ -43,7 +43,9 @@
 
       <div id="movie-container">
         <div class="movie-header">
-          <div class="subject"><h2>전체보기</h2></div>
+           <div class="subject">
+            <h2>{{ currentCategoryName }}</h2>
+          </div>
           <div class="category">
             <div class="multi-nw-dropdown">
               <div class="multi-select-point">
@@ -66,7 +68,7 @@
         </div>
 
         <ul class="movie-list">
-          <li v-for="item in programs" :key="item.id">
+           <li v-for="item in programs" :key="item.id">
             <a :href="item.link" class="thumb">
               <div class="poster">
                 <img :src="item.posterUrl" :title="item.title" alt="포스터" />
@@ -135,74 +137,83 @@
 import { reactive, ref, onMounted, computed } from 'vue';
 import axios from 'axios';
 
-// 현재 API URL의 기본 경로를 설정합니다. (실제 백엔드 서버 주소로 변경하세요)
+// API 기본 URL
 const API_BASE_URL = 'http://localhost:8080';
 
-// 데이터 상태 관리
-const programs = ref([]); // API에서 받아온 작품 목록 (content)
-const pagination = reactive({ // API에서 받아온 페이지네이션 정보
-    totalElements: 0,
-    totalPages: 1,
-    currentPage: 0, // 0부터 시작
-    size: 30,
-    sort: '', // 정렬 조건 (미사용 시 빈 문자열)
+// 상태 관리
+const programs = ref([]);
+const pagination = reactive({
+  totalElements: 0,
+  totalPages: 1,
+  currentPage: 0,
+  size: 30,
 });
+const currentSubCategory = ref(null); // 현재 선택된 SubCategory 값 (백엔드 enum 이름 그대로)
+const currentCategoryName = ref('전체보기'); // 화면에 표시되는 이름
 
-// 페이지네이션 로직 함수
-const fetchPrograms = async (page = 0) => {
-    try {
-        const response = await axios.get(`${API_BASE_URL}/programs`, {
-            params: {
-                page: page,
-                size: pagination.size,
-            },
-        });
+// 작품 목록 불러오기
+const fetchPrograms = async (page = 0, subCategory = null) => {
+  try {
+    const params = {
+      page: page,
+      size: pagination.size,
+    };
 
-        const data = response.data;
-
-        // programs 목록 업데이트
-        programs.value = data.content.map(item => ({
-            id: item.id,
-            title: item.title,
-            // id를 사용하여 썸네일 이미지 로드 URL 생성
-            posterUrl: `${API_BASE_URL}/thumbnail/${item.id}`, 
-            link: `/program_view/${item.id}`, // 동적 링크 생성
-            star: undefined, 
-        }));
-
-        // 페이지네이션 정보 업데이트
-        pagination.totalElements = data.totalElements;
-        pagination.totalPages = data.totalPages;
-        pagination.currentPage = data.number; // number 필드가 현재 페이지
-        pagination.size = data.size;
-
-    } catch (error) {
-        console.error("작품 목록을 불러오는 중 오류 발생:", error);
+    if (subCategory) {
+      params.subCategory = subCategory; // enum 값 그대로 전달
     }
+
+    const response = await axios.get(`${API_BASE_URL}/programs`, { params });
+    const data = response.data;
+
+    programs.value = data.content.map(item => ({
+      id: item.id,
+      title: item.title,
+      posterUrl: `${API_BASE_URL}/thumbnail/${item.id}`,
+      link: `/program_view/${item.id}`,
+      star: undefined,
+    }));
+
+    pagination.totalElements = data.totalElements;
+    pagination.totalPages = data.totalPages;
+    pagination.currentPage = data.number;
+    pagination.size = data.size;
+  } catch (error) {
+    console.error('작품 목록 로딩 중 오류:', error);
+  }
 };
 
-// 페이지네이션 바에 표시할 페이지 번호 계산
+// 페이지 번호 계산
 const pageNumbers = computed(() => {
-    const startPage = Math.max(0, pagination.currentPage - 4);
-    const endPage = Math.min(pagination.totalPages - 1, pagination.currentPage + 4);
-    const pages = [];
-    for (let i = startPage; i <= endPage; i++) {
-        pages.push(i);
-    }
-    return pages;
+  const start = Math.max(0, pagination.currentPage - 4);
+  const end = Math.min(pagination.totalPages - 1, pagination.currentPage + 4);
+  const pages = [];
+  for (let i = start; i <= end; i++) pages.push(i);
+  return pages;
 });
 
-// 컴포넌트 마운트 시 데이터 로드
-onMounted(() => {
-    fetchPrograms();
-});
-
-// 페이지 이동 함수
+// 페이지 이동
 const goToPage = (page) => {
-    if (page >= 0 && page < pagination.totalPages) {
-        fetchPrograms(page);
-    }
+  if (page >= 0 && page < pagination.totalPages) {
+    fetchPrograms(page, currentSubCategory.value);
+  }
 };
+
+// 카테고리 변경 함수
+const changeCategory = (subCategory, displayName) => {
+  currentSubCategory.value = subCategory;
+  currentCategoryName.value = displayName;
+  fetchPrograms(0, subCategory);
+};
+
+// 컴포넌트 마운트 시 기본 전체보기 로드
+onMounted(() => {
+  fetchPrograms();
+});
+
+// 전역 이벤트 버스 or props로 연결 가능
+// 여기서는 예시로 window 이벤트로 연결
+window.changeSubCategory = changeCategory;
 </script>
 
 <style scoped>
