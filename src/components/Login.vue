@@ -105,7 +105,9 @@ const handleLogin = async () => {
 .login-box {
   width: 100%;
   max-width: 400px;
-  padding: 40px;
+  padding: 20px;
+  margin-top: calc(-80px);      /* -40px */
+  margin-left: calc(-250px);
   /* text-align: center; 는 제거되어야 합니다. */
 }
 
@@ -117,7 +119,7 @@ const handleLogin = async () => {
 
 /* 로고 이미지 스타일 */
 .logo-image {
-  height: 50px; 
+  height: 100px; 
   width: auto;
   /* 이미지 필터는 원본 이미지에 맞춰 유지 */
 }

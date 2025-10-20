@@ -1,11 +1,11 @@
 <template>
   <div id="app">
-    <header>
+    <header v-if="showHeaderSidebar">
       <HeaderBar/>
     </header>
 
     <div class="layout">
-      <aside>
+      <aside v-if="showHeaderSidebar">
         <SideBar/>
       </aside>
 
@@ -23,6 +23,10 @@ import { useRoute } from "vue-router";
 import { computed } from "vue";
 
 const route = useRoute();
+
+const showHeaderSidebar = computed(() => {
+  return !['Login', 'SignUp'].includes(route.name); // 👈 'SignUp'으로 되어 있음
+});
 
 // 이 컴포넌트에는 추가적인 스크립트 로직이 필요하지 않습니다.
 </script>
