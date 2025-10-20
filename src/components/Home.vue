@@ -170,7 +170,7 @@ const fetchPrograms = async (page = 0, subCategory = null) => {
       id: item.id,
       title: item.title,
       posterUrl: `${API_BASE_URL}/thumbnail/${item.id}`,
-      link: `/program_view/${item.id}`,
+      link: `/program/${item.id}`,
       star: undefined,
     }));
 
@@ -326,15 +326,20 @@ window.changeSubCategory = changeCategory;
     margin: 0;
     display: grid;
     
-    /* 아이템 너비를 220px로 고정하고, 남는 공간을 분배 */
-    grid-template-columns: repeat(auto-fit, 220px);
-    justify-content: space-between;
-    gap: 30px 20px;
+    /* 🎯 수정 1: auto-fit 대신 auto-fill 사용 및 minmax로 최소 너비 보장 */
+    /* 컨테이너에 들어갈 수 있는 만큼 열을 만들되, 최소 220px 너비를 가진 열을 생성합니다. */
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    
+    /* 🎯 수정 2: 아이템들이 왼쪽부터 차례로 정렬되도록 변경 */
+    /* justify-content: space-between; ⬅️ 이 줄을 삭제하거나 주석 처리합니다. */
+    /* grid-template-columns의 1fr이 남은 공간을 채우므로, 이 속성은 필요 없습니다. */
+    
+    /* 🎯 수정 3: 원하는 간격 20px 유지 */
+    gap: 30px 20px; 
 }
 
 .movie-list li {
     text-align: left;
-    width: 220px; 
 }
 
 .movie-list li .thumb {

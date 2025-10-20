@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import {checkUserRole} from "@/utils/auth";
 import Home from '@/components/Home.vue';
+import ProgramDetail from '@/components/ProgramDetail.vue';
 
 const routes = [
     {
@@ -8,6 +9,12 @@ const routes = [
         name: 'home',
         component: Home
     },
+    {
+    path: '/program/:id',
+    name: 'ProgramDetail',
+    component: ProgramDetail,
+    props: true, 
+  },
 ]
 
 const router = createRouter({
