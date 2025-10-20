@@ -18,7 +18,7 @@
           <div class="movie-info">
             <h2>
               <template v-if="programTitle !== '로딩 중...'">
-                {{ programTitle }} 제{{ currentEpisodeNumber }}화 다시보기
+                {{ currentEpisodeTitle }} 다시보기
               </template>
               <template v-else>{{ loadingStatus }}</template>
             </h2>
@@ -50,7 +50,28 @@
             </div>
           </div>
         </div>
+        
+        <div class="comment-section">
+            <div class="comment-header">
+                <h2>댓글 보기 ({{ comments.length }})</h2>
+            </div>
 
+            <div class="comment-form">
+                <input type="text" v-model="newCommentContent" placeholder="댓글을 입력해주세요." @keyup.enter="submitComment">
+                <button @click="submitComment">등록</button>
+            </div>
+
+            <ul class="comment-list">
+                <li v-for="(comment, index) in comments" :key="index" class="comment-item">
+                    <span class="comment-username">{{ comment.userName }}</span>
+                    <p class="comment-content">{{ comment.content }}</p>
+                </li>
+                 <li v-if="comments.length === 0" class="no-comment">
+                    등록된 댓글이 없습니다.
+                </li>
+            </ul>
+        </div>
+        
         <div class="movie-episode">
           <div class="movie-episode-header">
             <h2>전체회차 </h2>
@@ -65,18 +86,18 @@
               v-for="episode in filteredEpisodes" 
               :key="episode.episodeId"
               :class="{ 'active': episode.episodeId === currentEpisodeId }"
-              @click="selectEpisode(episode.episodeId)"
+              @click="updateEpisodeQuery(episode.episodeId, episode.title)" 
             >
               <div class="thumb">
-                <router-link :to="`/program/${programId}/episode/${episode.episodeId}`">
+                <a href="javascript:void(0);">
                   <div class="poster-placeholder">NUUNUU</div>
-                </router-link>
+                </a>
               </div>
               <div class="post-episode">
                 <h2>
-                  <router-link :to="`/program/${programId}/episode/${episode.episodeId}`" :class="{ 'active': episode.episodeId === currentEpisodeId }">
+                  <a href="javascript:void(0);" :class="{ 'active': episode.episodeId === currentEpisodeId }">
                     {{ episode.title }}
-                  </router-link>
+                  </a>
                 </h2>
               </div>
             </li>
@@ -92,131 +113,204 @@
 
 <script setup>
 import { reactive, ref, onMounted, computed, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router'; 
 import axios from 'axios';
 import Hls from 'hls.js'; 
 
-const API_BASE_URL = 'http://localhost:8080';
+const API_BASE_URL = "http://localhost:8080";
 const route = useRoute();
+const router = useRouter(); 
 
 const programId = ref(route.params.id);
-const currentEpisodeId = ref(route.params.episodeId ? Number(route.params.episodeId) : null); 
+const currentEpisodeId = ref(route.query.epi_id ? Number(route.query.epi_id) : null); 
 
-const programTitle = ref('로딩 중...');
-const episodeKeyword = ref('');
-const loadingStatus = ref('데이터 로딩 중...'); // 로딩 상태 표시
+const programTitle = ref("로딩 중...");
+const episodeKeyword = ref("");
+const loadingStatus = ref("데이터 로딩 중...");
 
 const programDetail = reactive({
-  description: '',
-  episodes: [], 
+    description: "",
+    episodes: [], 
 });
+
+// --- 댓글 상태 추가 ---
+const comments = ref([]);
+const newCommentContent = ref('');
+const newCommentUserName = ref('admin');
 
 const videoPlayer = ref(null);
 let hls = null;
 
+// --- Computed Properties ---
+
 const currentEpisode = computed(() => {
-  return programDetail.episodes.find(ep => ep.episodeId === currentEpisodeId.value) || null;
+    return (
+        programDetail.episodes.find(
+            (ep) => ep.episodeId === currentEpisodeId.value
+        ) || null
+    );
 });
 
 const currentVideoId = computed(() => {
-  return currentEpisode.value ? currentEpisode.value.videoId : null;
+    return currentEpisode.value ? currentEpisode.value.videoId : null;
 });
 
 const currentEpisodeTitle = computed(() => {
-    return currentEpisode.value ? currentEpisode.value.title : '에피소드 선택 필요';
+    return currentEpisode.value
+        ? currentEpisode.value.title
+        : route.query.epi_title || "에피소드 선택 필요";
 });
 
+// 템플릿에서 더 이상 '제??화'를 사용하지 않으므로 단순화
 const currentEpisodeNumber = computed(() => {
-    if (!currentEpisode.value) return '??';
-    const title = currentEpisode.value.title;
-    const match = title.match(/제(\d+)/) || title.match(/(\d+)(?:화|회)/); 
-    return match ? match[1] : '??';
+    return "??"; 
 });
 
-// 🎯 HLS 스트림 URL: http://localhost:8080/videos/{video_id}/index.m3u8
+
+// HLS 스트림 URL: http://localhost:8080/videos/{video_id}/index.m3u8
 const currentVideoUrl = computed(() => {
-  if (currentVideoId.value) {
-    return `${API_BASE_URL}/videos/${currentVideoId.value}/index.m3u8`;
-  }
-  return null;
+    if (currentVideoId.value) {
+        return `${API_BASE_URL}/videos/${currentVideoId.value}/index.m3u8`;
+    }
+    return null;
 });
 
-const selectEpisode = (episodeId) => {
-  currentEpisodeId.value = episodeId;
+const updateEpisodeQuery = (episodeId, episodeTitle) => {
+    router.push({
+        path: route.path, 
+        query: { 
+            epi_id: episodeId,
+            epi_title: episodeTitle
+        }
+    });
 };
 
-// HLS 비디오 로드 로직
+const executeGood = () => { console.log("좋아요 버튼 클릭됨."); };
+const viewScrap = () => { console.log("스크랩 버튼 클릭됨."); };
+
+// --- 댓글 목록 불러오기 함수 ---
+const fetchComments = async (episodeId) => {
+    if (!episodeId) {
+        comments.value = [];
+        return;
+    }
+    
+    // API 엔드포인트: http://localhost:8080/episode/{episodeId}/comments
+    try {
+        const response = await axios.get(`${API_BASE_URL}/episode/${episodeId}/comments`);
+        comments.value = response.data;
+    } catch (error) {
+        console.error(`댓글 목록 로딩 중 오류 (Episode ID: ${episodeId}):`, error);
+        // API 오류 발생 시 테스트 데이터로 초기화 (optional)
+        comments.value = [
+             { "content": "로딩 실패: 댓글 테스트 1", "userName": "testuser" },
+             { "content": "로딩 실패: 댓글 테스트 2", "userName": "admin" }
+        ];
+    }
+};
+
+// --- 댓글 달기 더미 함수 ---
+const submitComment = () => {
+    if (!newCommentContent.value.trim()) return;
+
+    const submittedComment = {
+        userName: newCommentUserName.value,
+        content: newCommentContent.value.trim(),
+    };
+
+    comments.value.unshift(submittedComment);
+    newCommentContent.value = ''; 
+    console.log('댓글 작성됨 (더미):', submittedComment);
+};
+
+
 const loadHlsVideo = (videoUrl) => {
-  if (!videoPlayer.value || !videoUrl) return;
+    if (!videoPlayer.value || !videoUrl) return;
 
-  if (hls) {
-    hls.destroy();
-  }
+    if (hls) {
+        hls.destroy();
+    }
 
-  if (videoPlayer.value.canPlayType('application/vnd.apple.mpegurl')) {
-    videoPlayer.value.src = videoUrl;
-    videoPlayer.value.play();
-  } else if (Hls.isSupported()) {
-    hls = new Hls();
-    hls.loadSource(videoUrl);
-    hls.attachMedia(videoPlayer.value);
-    hls.on(Hls.Events.MANIFEST_PARSED, function() {
-      videoPlayer.value.play();
-    });
-  } else {
-    console.error('HLS 재생을 지원하지 않는 브라우저입니다.');
-  }
+    if (videoPlayer.value.canPlayType("application/vnd.apple.mpegurl")) {
+        videoPlayer.value.src = videoUrl;
+        videoPlayer.value.play();
+    } else if (Hls.isSupported()) {
+        hls = new Hls();
+        hls.loadSource(videoUrl);
+        hls.attachMedia(videoPlayer.value);
+        hls.on(Hls.Events.MANIFEST_PARSED, function () {
+            videoPlayer.value.play();
+        });
+    } else {
+        console.error("HLS 재생을 지원하지 않는 브라우저입니다.");
+    }
 };
 
 const fetchProgramDetail = async (id) => {
-  if (!id) {
-    loadingStatus.value = '프로그램 ID가 유효하지 않습니다.';
-    return;
-  }
-  
-  try {
-    const response = await axios.get(`${API_BASE_URL}/program/${id}`);
-    const data = response.data; // [ {description, title, episodeId, videoId}, ... ]
-
-    if (data && data.length) {
-      programDetail.description = data[0].description || '';
-      programDetail.episodes = data.map(item => ({
-        title: item.title,
-        episodeId: item.episodeId,
-        videoId: item.videoId,
-      }));
-      programTitle.value = data[0].title.split(' ')[0] || '제목 없음';
-      
-      if (!currentEpisodeId.value) {
-          currentEpisodeId.value = programDetail.episodes[0].episodeId;
-      }
-      loadingStatus.value = '데이터 로딩 완료';
-
-    } else {
-      // API 응답은 왔으나 데이터가 빈 경우
-      programTitle.value = '데이터 없음';
-      loadingStatus.value = '데이터 로딩 완료';
+    if (!id) {
+        loadingStatus.value = "프로그램 ID가 유효하지 않습니다.";
+        return;
     }
-  } catch (error) {
-    console.error('프로그램 상세 정보 로딩 중 오류:', error);
-    programTitle.value = '로딩 오류';
-    loadingStatus.value = '데이터 로딩 실패';
-  }
+    
+    try {
+        const response = await axios.get(`${API_BASE_URL}/program/${id}`);
+        const data = response.data;
+
+        if (data && data.length) {
+            programDetail.description = data[0].description || "";
+            programDetail.episodes = data.map((item) => ({
+                title: item.title,
+                episodeId: item.episodeId,
+                videoId: item.videoId,
+            }));
+            programTitle.value = data[0].title.split(" ")[0] || "제목 없음";
+            
+            const latestEpisode = programDetail.episodes.reduce((prev, current) => {
+                return (prev.episodeId > current.episodeId) ? prev : current;
+            });
+            
+            if (!currentEpisodeId.value) {
+                router.replace({ 
+                    path: route.path, 
+                    query: { 
+                        epi_id: latestEpisode.episodeId,
+                        epi_title: latestEpisode.title
+                    }
+                });
+            }
+            loadingStatus.value = "데이터 로딩 완료";
+
+        } else {
+            programTitle.value = "데이터 없음";
+            loadingStatus.value = "데이터 로딩 완료";
+        }
+    } catch (error) {
+        console.error("프로그램 상세 정보 로딩 중 오류:", error);
+        programTitle.value = "로딩 오류";
+        loadingStatus.value = "데이터 로딩 실패";
+    }
 };
 
-// 에피소드 검색 및 정렬
 const filteredEpisodes = computed(() => {
-  const keyword = episodeKeyword.value.toLowerCase().trim();
-  const filtered = programDetail.episodes.filter(episode => 
-    episode.title.toLowerCase().includes(keyword)
-  );
-  return filtered.sort((a, b) => b.episodeId - a.episodeId); 
+    const keyword = episodeKeyword.value.toLowerCase().trim();
+    const filtered = programDetail.episodes.filter((episode) =>
+        episode.title.toLowerCase().includes(keyword)
+    );
+    return filtered.sort((a, b) => b.episodeId - a.episodeId); 
 });
 
-const executeGood = () => { console.log('좋아요 버튼 클릭됨.'); };
-const viewScrap = () => { console.log('스크랩 버튼 클릭됨.'); };
+watch(() => route.query.epi_id, (newEpisodeId) => {
+    if (newEpisodeId) {
+        currentEpisodeId.value = Number(newEpisodeId);
+    } 
+}, { immediate: true }); 
 
-// 비디오 URL 변경 감지 및 재생
+watch(currentEpisodeId, (newId) => {
+    if (newId) {
+        fetchComments(newId);
+    }
+});
+
 watch(currentVideoUrl, (newUrl) => {
     if (newUrl) {
         loadHlsVideo(newUrl);
@@ -224,12 +318,11 @@ watch(currentVideoUrl, (newUrl) => {
 });
 
 onMounted(() => {
-  fetchProgramDetail(programId.value);
+    fetchProgramDetail(programId.value);
 });
 </script>
 
 <style scoped>
-/* 폰트 정의 */
 @font-face {
   font-family: 'Bold';
   src: url('../assets/NEXONLv1GothicBold.ttf') format('truetype');
@@ -244,17 +337,15 @@ onMounted(() => {
   min-width: 1250px;
 }
 
-/* 사이드바/헤더를 고려한 컨텐츠 영역 (임시 마진/패딩) */
 .content {
-    padding-top: 50px; 
+    padding-top: 0;
 }
 
 #movie-container {
   margin: 0;
-  padding: 0 200px 200px 200px; /* 컨텐츠 내부 좌우 패딩 */
+  padding: 0 200px 200px 200px; 
 }
 
-/* 🚨 광고 배너 Placeholder */
 .site-banner-placeholder {
     width: 100%;
     height: 10px; 
@@ -262,12 +353,11 @@ onMounted(() => {
 }
 
 
-/* --- 1. 비디오 플레이어 영역 --- */
 .movie-player-wrapper {
   position: relative;
   width: 100%;
   margin-bottom: 20px;
-  padding-top: 56.25%; /* 16:9 비율 */
+  padding-top: 56.25%;
   background: #000;
 }
 
@@ -295,7 +385,6 @@ onMounted(() => {
     z-index: 10;
 }
 
-/* 이미지 속 비디오 위에 떠 있는 광고 */
 .top-ad-banner {
     position: absolute;
     top: 0;
@@ -317,7 +406,6 @@ onMounted(() => {
 }
 
 
-/* --- 2. 영화 정보 및 버튼 영역 (.movie-header) --- */
 .movie-header {
     display: flex;
     justify-content: space-between;
@@ -360,7 +448,6 @@ onMounted(() => {
 }
 
 
-/* --- 3. 줄거리 영역 (.movie-posted) --- */
 .movie-posted {
     margin-bottom: 40px;
     padding-bottom: 20px;
@@ -384,8 +471,82 @@ onMounted(() => {
     color: #c9c9c9;
 }
 
+.comment-section {
+    margin-bottom: 40px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #333;
+}
 
-/* --- 4. 전체 회차 (Grid) 영역 (.movie-episode) --- */
+.comment-header h2 {
+    font-family: 'Bold', sans-serif;
+    font-size: 1.3rem;
+    margin: 0 0 15px 0;
+}
+
+.comment-form {
+    display: flex;
+    margin-bottom: 20px;
+    gap: 10px;
+}
+
+.comment-form input {
+    flex-grow: 1;
+    padding: 10px;
+    background-color: #333;
+    border: 1px solid #444;
+    color: #fff;
+    border-radius: 4px;
+}
+
+.comment-form button {
+    padding: 10px 20px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.2s;
+}
+
+.comment-form button:hover {
+    background-color: #0056b3;
+}
+
+.comment-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.comment-item {
+    padding: 10px 0;
+    border-top: 1px solid #2e2e2e;
+}
+
+.comment-item:first-child {
+    border-top: none;
+}
+
+.comment-username {
+    font-weight: bold;
+    color: #ffc107;
+    margin-right: 10px;
+    font-size: 0.9rem;
+}
+
+.comment-content {
+    margin: 5px 0 0 0;
+    line-height: 1.4;
+    color: #c9c9c9;
+}
+
+.no-comment {
+    padding: 15px 0;
+    text-align: center;
+    color: #777;
+}
+
 .movie-episode-header {
     display: flex;
     justify-content: space-between;
@@ -398,7 +559,6 @@ onMounted(() => {
     margin: 0;
 }
 
-/* 에피소드 검색창 */
 .movie-search {
     position: relative;
     display: flex;
@@ -420,7 +580,6 @@ onMounted(() => {
     cursor: pointer;
 }
 
-/* 🎯 에피소드 Grid 스타일 */
 .episode-grid-list {
   list-style: none;
   padding: 0;
@@ -438,7 +597,6 @@ onMounted(() => {
 .episode-grid-list li.active .poster-placeholder {
     border: 2px solid #fff;
 }
-
 
 .episode-grid-list .thumb {
   position: relative;
@@ -481,7 +639,7 @@ onMounted(() => {
     display: block;
     margin-top: 10px;
 }
-/* 링크 hover 효과 */
+
 .episode-grid-list a:hover {
     color: #007bff;
 }

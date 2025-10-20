@@ -1,6 +1,5 @@
 <template>
   <div class="sidebar">
-    <!-- 상위 메뉴 -->
     <ul class="nav">
       <li>
         <a
@@ -13,12 +12,13 @@
           홈
         </a>
       </li>
-       <li>
+      <li>
         <a
           href="javascript:void(0)"
           class="nav-link top-level-menu"
           :class="{ 'active-menu': currentMenu === '전체보기' }"
-          @click="selectMenu('전체보기', null)">
+          @click="selectMenu('전체보기', null)"
+        >
           <img src="@/assets/all-icon.png" alt="전체보기" class="icon" />
           전체보기
         </a>
@@ -36,20 +36,24 @@
       </li>
     </ul>
 
-    <!-- 영화 -->
     <div class="menu-group">
       <div class="menu-header">
         <img src="@/assets/movie-icon.png" alt="영화 아이콘" class="header-icon" />
         영화
       </div>
       <ul class="nav submenu-group">
-        <li><a href="javascript:void(0)" class="nav-link submenu" :class="{ 'active-menu': currentMenu === '한국영화' }" @click="selectMenu('한국영화', '한국영화')">한국영화</a></li>
-        <li><a href="javascript:void(0)" class="nav-link submenu" :class="{ 'active-menu': currentMenu === '해외영화' }" @click="selectMenu('해외영화', '해외영화')">해외영화</a></li>
-        <li><a href="javascript:void(0)" class="nav-link submenu" :class="{ 'active-menu': currentMenu === '극장판_애니메이션' }" @click="selectMenu('극장판_애니메이션', '극장판_애니메이션')">[극장판] 애니메이션</a></li>
+        <li>
+          <a href="javascript:void(0)" class="nav-link submenu" :class="{ 'active-menu': currentMenu === '한국영화' }" @click="selectMenu('한국영화', '한국영화')">한국영화</a>
+        </li>
+        <li>
+          <a href="javascript:void(0)" class="nav-link submenu" :class="{ 'active-menu': currentMenu === '해외영화' }" @click="selectMenu('해외영화', '해외영화')">해외영화</a>
+        </li>
+        <li>
+          <a href="javascript:void(0)" class="nav-link submenu" :class="{ 'active-menu': currentMenu === '극장판_애니메이션' }" @click="selectMenu('극장판_애니메이션', '극장판_애니메이션')">애니메이션</a>
+        </li>
       </ul>
     </div>
 
-    <!-- 방송프로그램 -->
     <div class="menu-group">
       <div class="menu-header">
         <img src="@/assets/tv-icon.png" alt="방송프로그램 아이콘" class="header-icon" />
@@ -64,7 +68,6 @@
       </ul>
     </div>
 
-    <!-- 추억의 저장소 -->
     <div class="menu-group">
       <div class="menu-header">
         <img src="@/assets/past-icon.png" alt="추억의 저장소 아이콘" class="header-icon" />
@@ -78,20 +81,65 @@
   </div>
 </template>
 
+
 <script setup>
-import { ref } from 'vue';
+// Sidebar.vue <script setup> 부분
 
-// 현재 선택된 메뉴 (UI 표시용)
-const currentMenu = ref('전체보기');
+import { useProgramStore } from '@/stores/programStore';
+import { ref, onMounted } from 'vue'; // 👈 onMounted 추가
+import { useRouter } from 'vue-router';
+// Pinia에서 상태를 안전하게 추출하려면 storeToRefs를 사용합니다.
+import { storeToRefs } from 'pinia'; 
 
-// 클릭 시 상위 컴포넌트로 enum 값 전달
+const store = useProgramStore();
+const router = useRouter();
+
+// 💡 1. StoreToRefs를 사용하여 Pinia의 상태를 반응형 참조(ref)로 추출
+const { currentCategoryName } = storeToRefs(store);
+
+// 💡 2. currentMenu는 로컬 UI 상태로 관리하며, 초기에는 Pinia의 값으로 설정
+// Pinia의 상태가 로드된 후 currentMenu를 설정합니다.
+const currentMenu = ref('전체보기'); // 안전한 초기값 설정
+
+// 💡 3. 컴포넌트가 마운트된 후 Pinia 상태를 currentMenu에 반영
+onMounted(() => {
+    // Pinia에서 가져온 현재 카테고리 이름으로 로컬 메뉴 활성화 상태를 초기화
+    currentMenu.value = currentCategoryName.value;
+});
+
+
+// Home 라우트의 이름 (라우터 파일에 설정된 이름과 일치해야 함)
+const HOME_ROUTE_NAME = 'Home';
+
+/**
+ * 메뉴를 선택하고 상태를 Pinia에 저장한 후 Home으로 이동합니다.
+ * ... (주석 생략)
+ */
 const selectMenu = (menuName, subCategory) => {
-  currentMenu.value = menuName;
-  // 메인 콘텐츠 영역에서 API 호출하도록 전달
-  if (window.changeSubCategory) {
-    window.changeSubCategory(subCategory, menuName);
-  }
-};
+    // 1. UI 활성화 상태 업데이트
+    currentMenu.value = menuName;
+
+    // 2. Pinia Store에 저장할 최종 값 결정
+    let finalSubCategory = subCategory;
+    let finalDisplayName = menuName;
+
+    // '홈' 메뉴를 클릭했을 때는 '전체보기'로 통일하여 초기 로딩 상태와 맞춥니다.
+    if (menuName === '홈') {
+        finalSubCategory = null;
+        finalDisplayName = '전체보기'; 
+    } else if (menuName === '전체보기' || menuName === '인기영상') {
+        finalSubCategory = null;
+    }
+
+    // Pinia Store 업데이트 (상태 저장 및 변경 플래그 설정)
+    store.changeCategory(finalSubCategory, finalDisplayName);
+
+    // 3. Home 페이지로 이동
+    if (router.currentRoute.value.name !== HOME_ROUTE_NAME) {
+        router.push({ name: HOME_ROUTE_NAME });
+    }
+    // 현재 Home 페이지라면 watch가 변경을 감지하여 API 호출
+}
 </script>
 
 <style scoped>

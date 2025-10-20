@@ -3,7 +3,7 @@
     <div class="sec-policy-1">
       <div class="inner">
         <a href="https://info.nooo7.tv" target="_blank" class="sec-1">
-          접속 차단에 관한 새로운 주소 대피관련 안내
+          안내
           <svg
             xmlns="http://www.w3.org/2000/svg"
             aria-hidden="true"
@@ -19,23 +19,23 @@
         </a>
       </div>
     </div>
+
     <div class="sec-policy-2">
       <div class="inner">
         <a href="javascript:void(0);" class="sec-1">
-          2023.12.14 공식 도메인 주소가 변경되었습니다 - nooo7.tv 참고 바랍니다.
+          주소 변경 안내
         </a>
       </div>
     </div>
 
     <div class="content">
-      <div class="content-banner">
-      </div>
+      <div class="content-banner"></div>
 
       <div class="player">
         <div class="noonoo-info">
           <div class="site-info">
             <div class="logo">
-              <img src="@/assets/unun_logo_bk.png" alt="사이트 로고" />
+              <img src="@/assets/unun_logo_bk.png" alt="logo" />
             </div>
           </div>
         </div>
@@ -43,13 +43,13 @@
 
       <div id="movie-container">
         <div class="movie-header">
-           <div class="subject">
+          <div class="subject">
             <h2>{{ currentCategoryName }}</h2>
           </div>
           <div class="category">
             <div class="multi-nw-dropdown">
               <div class="multi-select-point">
-                <span class="multi-nw-select-name">필터 선택</span>
+                <span class="multi-nw-select-name">Filter</span>
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   aria-hidden="true"
@@ -68,17 +68,17 @@
         </div>
 
         <ul class="movie-list">
-           <li v-for="item in programs" :key="item.id">
+          <li v-for="item in programs" :key="item.id">
             <a :href="item.link" class="thumb">
               <div class="poster">
-                <img :src="item.posterUrl" :title="item.title" alt="포스터" />
+                <img :src="item.posterUrl" :title="item.title" alt="poster" />
               </div>
             </a>
             <div class="title">
               <a :href="item.link"><strong>{{ item.title }}</strong></a>
             </div>
             <div v-if="item.star !== undefined" class="star">
-              <span>평점</span><strong>{{ item.star }}</strong>
+              <span>Rating</span><strong>{{ item.star }}</strong>
             </div>
           </li>
         </ul>
@@ -86,10 +86,10 @@
         <div class="paging">
           <nav class="pg_wrap">
             <span class="pg">
-              <span class="pg_label sound_only">페이지 이동</span>
+              <span class="pg_label sound_only">Page</span>
               
-              <a v-if="pagination.currentPage > 0" @click.prevent="goToPage(0)" class="pg_page pg_start">맨처음</a>
-              <a v-if="pagination.currentPage > 0" @click.prevent="goToPage(pagination.currentPage - 1)" class="pg_page pg_prev">이전</a>
+              <a v-if="pagination.currentPage > 0" @click.prevent="goToPage(0)" class="pg_page pg_start">First</a>
+              <a v-if="pagination.currentPage > 0" @click.prevent="goToPage(pagination.currentPage - 1)" class="pg_page pg_prev">Prev</a>
               
               <template v-for="page in pageNumbers" :key="page">
                 <strong v-if="page === pagination.currentPage" class="pg_current">{{ page + 1 }}</strong>
@@ -102,31 +102,33 @@
                 </a>
               </template>
 
-              <a v-if="pagination.currentPage < pagination.totalPages - 1" @click.prevent="goToPage(pagination.currentPage + 1)" class="pg_page pg_next">다음</a>
-              <a v-if="pagination.currentPage < pagination.totalPages - 1" @click.prevent="goToPage(pagination.totalPages - 1)" class="pg_page pg_end">맨끝</a>
+              <a v-if="pagination.currentPage < pagination.totalPages - 1" @click.prevent="goToPage(pagination.currentPage + 1)" class="pg_page pg_next">Next</a>
+              <a v-if="pagination.currentPage < pagination.totalPages - 1" @click.prevent="goToPage(pagination.totalPages - 1)" class="pg_page pg_end">Last</a>
             </span>
           </nav>
         </div>
-      </div> </div> <div id="footer">
+      </div>
+    </div>
+
+    <div id="footer">
       <div class="notice-content">
-        <div class="inner">
-        </div>
+        <div class="inner"></div>
       </div>
       <div class="footer-content">
         <div class="link-list">
-          <a href="#" class="liner"><span>사이트 소개</span></a>
-          <a href="#" class="liner"><span>이용약관</span></a>
-          <a href="#" class="liner"><span>개인정보 취급방침</span></a>
-          <a href="#" class="liner"><span>고객센터</span></a>
-          <a href="#" rel="modal:open nofollow" class="liner"><span>자료요청</span></a>
-          <a href="/?device=mobile" class="liner" rel="nofollow"><span>모바일 버전</span></a>
-          <a href="#" class="liner" rel="nofollow"><span>저작권 보호센터</span></a>
+          <a href="#" class="liner"><span>About</span></a>
+          <a href="#" class="liner"><span>Terms</span></a>
+          <a href="#" class="liner"><span>Privacy</span></a>
+          <a href="#" class="liner"><span>Support</span></a>
+          <a href="#" rel="modal:open nofollow" class="liner"><span>Request</span></a>
+          <a href="/?device=mobile" class="liner" rel="nofollow"><span>Mobile</span></a>
+          <a href="#" class="liner" rel="nofollow"><span>Copyright</span></a>
         </div>
         <div class="copyright">
-          <p>누누티비 서비스는 해외에 설립된 무료 스트리밍 서비스입니다 자료요청은 언제나 환영하며 요청 페이지에서 접수 가능합니다.</p>
-          <p>회사명 : Marti Estudio 사업장 주소 : Caballero 1376, Asunción, Paraguay 연락처 : +595 985 493322</p>
-          <p>광고문의 : @zkkgood</p>
-          <p>Copyright © 누누티비 All right reserved.</p>
+          <p>Service info. Requests accepted via request page.</p>
+          <p>Company: Marti Estudio Address: Caballero 1376, Asunción, Paraguay Contact: +595 985 493322</p>
+          <p>Ads contact: @zkkgood</p>
+          <p>Copyright © All rights reserved.</p>
         </div>
       </div>
     </div>
@@ -134,13 +136,13 @@
 </template>
 
 <script setup>
-import { reactive, ref, onMounted, computed } from 'vue';
+import { reactive, ref, onMounted, computed, watch } from 'vue';
 import axios from 'axios';
+import { useProgramStore } from '@/stores/programStore';
 
-// API 기본 URL
 const API_BASE_URL = 'http://localhost:8080';
+const store = useProgramStore();
 
-// 상태 관리
 const programs = ref([]);
 const pagination = reactive({
   totalElements: 0,
@@ -148,21 +150,14 @@ const pagination = reactive({
   currentPage: 0,
   size: 30,
 });
-const currentSubCategory = ref(null); // 현재 선택된 SubCategory 값 (백엔드 enum 이름 그대로)
-const currentCategoryName = ref('전체보기'); // 화면에 표시되는 이름
 
-// 작품 목록 불러오기
-const fetchPrograms = async (page = 0, subCategory = null) => {
+const currentSubCategory = computed(() => store.currentSubCategory);
+const currentCategoryName = computed(() => store.currentCategoryName);
+
+const fetchPrograms = async (page = 0) => {
   try {
-    const params = {
-      page: page,
-      size: pagination.size,
-    };
-
-    if (subCategory) {
-      params.subCategory = subCategory; // enum 값 그대로 전달
-    }
-
+    const params = { page: page, size: pagination.size };
+    if (currentSubCategory.value) params.subCategory = currentSubCategory.value;
     const response = await axios.get(`${API_BASE_URL}/programs`, { params });
     const data = response.data;
 
@@ -179,11 +174,10 @@ const fetchPrograms = async (page = 0, subCategory = null) => {
     pagination.currentPage = data.number;
     pagination.size = data.size;
   } catch (error) {
-    console.error('작품 목록 로딩 중 오류:', error);
+    console.error('Error loading programs:', error);
   }
 };
 
-// 페이지 번호 계산
 const pageNumbers = computed(() => {
   const start = Math.max(0, pagination.currentPage - 4);
   const end = Math.min(pagination.totalPages - 1, pagination.currentPage + 4);
@@ -192,29 +186,20 @@ const pageNumbers = computed(() => {
   return pages;
 });
 
-// 페이지 이동
 const goToPage = (page) => {
-  if (page >= 0 && page < pagination.totalPages) {
-    fetchPrograms(page, currentSubCategory.value);
-  }
+  if (page >= 0 && page < pagination.totalPages) fetchPrograms(page);
 };
 
-// 카테고리 변경 함수
-const changeCategory = (subCategory, displayName) => {
-  currentSubCategory.value = subCategory;
-  currentCategoryName.value = displayName;
-  fetchPrograms(0, subCategory);
-};
+onMounted(() => { fetchPrograms(0); });
 
-// 컴포넌트 마운트 시 기본 전체보기 로드
-onMounted(() => {
-  fetchPrograms();
+watch(currentSubCategory, (newFilter, oldFilter) => {
+    if (newFilter !== oldFilter) {
+        console.log(`카테고리 변경 감지: ${oldFilter} -> ${newFilter}. 0페이지 재로드.`);
+        fetchPrograms(0);
+    }
 });
-
-// 전역 이벤트 버스 or props로 연결 가능
-// 여기서는 예시로 window 이벤트로 연결
-window.changeSubCategory = changeCategory;
 </script>
+
 
 <style scoped>
 /* 폰트 정의: 기존 사용자의 Bold 폰트 정의를 유지합니다. */
