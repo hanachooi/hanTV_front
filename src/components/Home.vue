@@ -202,15 +202,12 @@ watch(currentSubCategory, (newFilter, oldFilter) => {
 
 
 <style scoped>
-/* 폰트 정의: 기존 사용자의 Bold 폰트 정의를 유지합니다. */
 @font-face {
     font-family: 'Bold';
-    /* 실제 경로에 맞게 수정하세요 */
     src: url('../assets/NEXONLv1GothicBold.ttf') format('truetype'); 
     font-weight: 700;
 }
 
-/* --- 전체 컨테이너 (#container) --- */
 #container {
     background-color: #121212; 
     min-height: 100vh;
@@ -221,18 +218,15 @@ watch(currentSubCategory, (newFilter, oldFilter) => {
     max-width: none;
     margin: 0;
     
-    /* 고정 폭 최소 너비 설정 유지 */
     min-width: 1250px; 
 }
 
-/* --- 내부 콘텐츠 (푸터/공지) 중앙 정렬을 위한 설정 --- */
 .inner {
-    max-width: 1200px; /* 공지사항과 푸터는 중앙 정렬된 너비 유지 */
+    max-width: 1200px;
     margin: 0 auto;
     padding: 0 20px; 
 }
 
-/* --- 공지사항/정책 섹션 (스타일 유지) --- */
 .sec-policy-1 {
     background-color: #333; 
 }
@@ -253,7 +247,6 @@ watch(currentSubCategory, (newFilter, oldFilter) => {
     margin-left: 5px;
 }
 
-/* --- 플레이어/로고 섹션 --- */
 .player {
     background-color: #1e1e1e;
     padding: 10px 0;
@@ -265,14 +258,12 @@ watch(currentSubCategory, (newFilter, oldFilter) => {
     padding: 0 10%; 
 }
 
-/* 🎯 로고 이미지 크기 조정 */
 .logo img {
     height: 15px; 
     width: auto;
     display: block;
 }
 
-/* --- 영화 컨테이너 및 헤더 (#movie-container) --- */
 #movie-container {
     max-width: none; 
     margin: 0;      
@@ -295,7 +286,6 @@ watch(currentSubCategory, (newFilter, oldFilter) => {
     margin: 0;
 }
 
-/* --- 드롭다운/필터 (Placeholder 스타일) --- */
 .multi-nw-dropdown {
     position: relative;
 }
@@ -304,22 +294,12 @@ watch(currentSubCategory, (newFilter, oldFilter) => {
     font-size: 0.9rem;
 }
 
-/* --- 프로그램 리스트 (그리드) --- */
 .movie-list {
     list-style: none;
     padding: 0;
     margin: 0;
     display: grid;
-    
-    /* 🎯 수정 1: auto-fit 대신 auto-fill 사용 및 minmax로 최소 너비 보장 */
-    /* 컨테이너에 들어갈 수 있는 만큼 열을 만들되, 최소 220px 너비를 가진 열을 생성합니다. */
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    
-    /* 🎯 수정 2: 아이템들이 왼쪽부터 차례로 정렬되도록 변경 */
-    /* justify-content: space-between; ⬅️ 이 줄을 삭제하거나 주석 처리합니다. */
-    /* grid-template-columns의 1fr이 남은 공간을 채우므로, 이 속성은 필요 없습니다. */
-    
-    /* 🎯 수정 3: 원하는 간격 20px 유지 */
     gap: 30px 20px; 
 }
 
@@ -333,7 +313,7 @@ watch(currentSubCategory, (newFilter, oldFilter) => {
     border-radius: 4px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
     position: relative;
-    padding-top: 145%; /* 포스터 세로 비율 유지 */
+    padding-top: 145%;
 }
 
 .movie-list li .poster {
@@ -375,7 +355,6 @@ watch(currentSubCategory, (newFilter, oldFilter) => {
     margin-left: 5px;
 }
 
-/* --- 페이지네이션 (최종 수정) --- */
 .paging {
     text-align: center;
     margin-top: 50px;
@@ -391,7 +370,6 @@ watch(currentSubCategory, (newFilter, oldFilter) => {
     align-items: center;
 }
 
-/* 🎯 수정: "페이지 이동" 텍스트를 시각적으로 숨김 (스크린 리더 전용) */
 .pg_label.sound_only {
     position: absolute;
     width: 1px;
@@ -403,43 +381,35 @@ watch(currentSubCategory, (newFilter, oldFilter) => {
 }
 
 .pg a, .pg strong {
-    /* 공통 스타일: 버튼 크기 및 폰트 */
     display: inline-flex;
     justify-content: center;
     align-items: center;
     min-width: 30px; 
     height: 30px;
-    /* 🎯 수정: 버튼 간격을 1px로 줄여 버튼들이 붙어 보이도록 함 */
     margin: 0 1px; 
     padding: 0 8px; 
     border: none; 
     text-decoration: none;
     color: #fff;
-    border-radius: 4px; /* 개별 버튼의 둥근 모서리 유지 */
+    border-radius: 4px;
     font-size: 0.9rem;
-    font-family: 'Regular', sans-serif; /* 숫자 버튼은 굵은 글씨 제거 */
+    font-family: 'Regular', sans-serif; 
     transition: background-color 0.1s, color 0.1s;
     cursor: pointer;
 }
 
-/* 1. 기본 페이지 버튼 스타일 (2, 3, 5-10번) */
 .pg_page {
-    background-color: #3c3c3c; /* 어두운 회색 배경 */
-    color: #fff;
-    font-family: 'Bold', sans-serif; /* 숫자 버튼은 이미지처럼 굵게 유지 */
-}
-
-/* 2. 현재 활성 페이지 (1번) */
-.pg_current {
-    background-color: #007bff; /* 파란색 배경 */
+    background-color: #3c3c3c;
     color: #fff;
     font-family: 'Bold', sans-serif;
 }
 
-/* 3. 이미지 속 '4번'처럼 보이는 스타일 (제거) */
-/* 이 스타일은 제거하고 4번 버튼은 .pg_page의 기본 스타일을 따릅니다. */
+.pg_current {
+    background-color: #007bff;
+    color: #fff;
+    font-family: 'Bold', sans-serif;
+}
 
-/* 4. '다음', '맨끝' 버튼 스타일 (흰색 배경) */
 .pg_page.pg_next,
 .pg_page.pg_end,
 .pg_page.pg_start,
@@ -447,31 +417,23 @@ watch(currentSubCategory, (newFilter, oldFilter) => {
     background-color: #f0f0f0;
     color: #000;
     padding: 0 10px;
-    /* 🎯 수정: '다음', '맨끝' 버튼의 폰트는 이미지처럼 굵은 글씨 제거 */
     font-family: 'Regular', sans-serif; 
 }
 
-/* 5. 호버 효과 */
 .pg a:hover {
     background-color: #555;
     color: #fff;
 }
-/* 🎯 이미지 속 4번처럼 흰색 배경을 원하시면, 호버 효과를 다음과 같이 변경하세요. */
-/* .pg_page:not(.pg_next):not(.pg_end):hover { 
-    background-color: #f0f0f0; 
-    color: #000;
-} */
 
 .pg_current:hover {
     background-color: #007bff; 
 }
 
-/* 6. 비활성화된 버튼 */
 .pg_page.disabled {
     opacity: 0.5;
     cursor: default;
 }
-/* --- 푸터 --- */
+
 #footer {
     background-color: #1e1e1e;
     color: #999;
