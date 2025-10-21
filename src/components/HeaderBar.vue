@@ -2,14 +2,15 @@
   <header class="header">
     <div class="header-left">
       <img src="@/assets/unun_logo_wh.png" alt="Logo" class="logo" />
-      <nav class="nav-menu">
-        <!-- 클릭 시 모달 열기 -->
+
+      <!-- 로그인 후 admin이면 nav-menu 노출 -->
+      <nav v-if="isLoggedIn && userRole === 'ADMIN'" class="nav-menu">
         <a href="#" @click.prevent="openCreateProgramModal" class="nav-link">Program</a>
         <a href="#" @click.prevent="openUploadVideoModal" class="nav-link">Video</a>
         <a href="/settings" class="nav-link">Account</a>
       </nav>
 
-      <!-- 프로그램 등록 모달 -->
+      <!-- 프로그램/비디오 모달 -->
       <CreateProgramModal
         :isOpen="isCreateProgramModalOpen"
         @close="closeCreateProgramModal"
@@ -21,14 +22,23 @@
     </div>
 
     <div class="header-right">
-      <button @click="goToLogin" class="auth-button login-button">로그인</button>
-      <button @click="goToSignUp" class="auth-button signup-button">회원가입</button>
+      <!-- 로그인 안된 경우 -->
+      <template v-if="!isLoggedIn">
+        <button @click="goToLogin" class="auth-button login-button">로그인</button>
+        <button @click="goToSignUp" class="auth-button signup-button">회원가입</button>
+      </template>
+
+      <!-- 로그인 된 경우 -->
+      <template v-else>
+        <span :style="{ color: 'white', fontSize: '16px', fontWeight: 'bold', marginRight: '20px' }">{{ userId }}님 환영합니다!</span>
+        <button @click="logout" class="logout-button">로그아웃</button>
+      </template>
     </div>
   </header>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import CreateProgramModal from '@/components/CreateProgramModal.vue'
 import UploadVideoModal from '@/components/UploadVideoModal.vue'
@@ -38,29 +48,49 @@ const router = useRouter()
 const LOGIN_ROUTE_NAME = 'Login'
 const SIGNUP_ROUTE_NAME = 'SignUp'
 
-// 라우팅 함수
+// 로그인/회원가입 이동
 const goToLogin = () => router.push({ name: LOGIN_ROUTE_NAME })
 const goToSignUp = () => router.push({ name: SIGNUP_ROUTE_NAME })
 
-// 모달 상태 제어
 const isCreateProgramModalOpen = ref(false)
-
-const openCreateProgramModal = () => {
-  isCreateProgramModalOpen.value = true
-}
-const closeCreateProgramModal = () => {
-  isCreateProgramModalOpen.value = false
-}
+const openCreateProgramModal = () => (isCreateProgramModalOpen.value = true)
+const closeCreateProgramModal = () => (isCreateProgramModalOpen.value = false)
 
 const isUploadVideoModalOpen = ref(false)
+const openUploadVideoModal = () => (isUploadVideoModalOpen.value = true)
+const closeUploadVideoModal = () => (isUploadVideoModalOpen.value = false)
 
-const openUploadVideoModal = () => {
-  isUploadVideoModalOpen.value = true
+const isLoggedIn = ref(false)
+const userRole = ref('')
+const userId = ref('')
+
+const logout = () => {
+  localStorage.removeItem('access_token')
+  localStorage.removeItem('user_role')
+  localStorage.removeItem('user_id')
+  localStorage.removeItem('auto_login')
+
+  isLoggedIn.value = false
+  userRole.value = ''
+  userId.value = ''
+
+  router.push({ name: 'Home' })
 }
-const closeUploadVideoModal = () => {
-  isUploadVideoModalOpen.value = false
-}
+
+// 로컬스토리지에서 로그인 정보 확인
+onMounted(() => {
+  const token = localStorage.getItem('access_token')
+  const role = localStorage.getItem('user_role')
+  const id = localStorage.getItem('user_id')
+
+  if (token) {
+    isLoggedIn.value = true
+    userRole.value = role
+    userId.value = id
+  }
+})
 </script>
+
 
 
 <style scoped>
@@ -136,5 +166,19 @@ const closeUploadVideoModal = () => {
   height: 50px;
   display: block;
   margin-right: 20px;
+}
+
+.logout-button {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: 500;
+  padding: 0; /* 글씨만 보이도록 패딩 제거 */
+}
+
+.logout-button:hover {
+  text-decoration: underline; /* 호버 시 밑줄 */
 }
 </style>

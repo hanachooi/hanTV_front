@@ -39,13 +39,12 @@
 </template>
 
 <script setup>
-// 기존 <script setup> 로직은 변경 없습니다. (재확인을 위해 생략)
-import { reactive, ref } from 'vue';
+import { reactive } from 'vue';
 import axios from 'axios';
 import { useRouter } from 'vue-router';
+import { parseJwt } from '@/utils/auth'; // ✅ 유틸에서 JWT 파싱 가져오기
 
 const router = useRouter();
-
 const API_LOGIN_URL = 'http://localhost:8080/login';
 
 const loginForm = reactive({
@@ -64,18 +63,27 @@ const handleLogin = async () => {
     params.append('userId', loginForm.userId);
     params.append('password', loginForm.password);
 
-    const response = await axios.post(
-      API_LOGIN_URL, 
-      params.toString(),
-      {
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-      }
-    );
-    console.log('로그인 성공:', response.data);
+    const response = await axios.post(API_LOGIN_URL, params.toString(), {
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    });
+
+    const token = response.headers.authorization || response.data.token;
+    if (!token) throw new Error('토큰이 응답에 없습니다.');
+
+    const payload = parseJwt(token);
+    console.log('JWT Payload:', payload);
+
+    localStorage.setItem('access_token', token);
+    localStorage.setItem('user_role', payload?.role || '');
+    localStorage.setItem('user_id', loginForm.userId);
+    console.log(payload?.role)
+
+    if (loginForm.autoLogin) {
+      localStorage.setItem('auto_login', 'true');
+    }
+
     alert('로그인 성공!');
-    router.push({ name: 'Home' }); 
+    router.push({ name: 'Home' });
 
   } catch (error) {
     console.error('로그인 실패:', error.response ? error.response.data : error.message);
@@ -83,6 +91,7 @@ const handleLogin = async () => {
   }
 };
 </script>
+
 
 <style scoped>
 /* 전체 컨테이너 및 배경 */
