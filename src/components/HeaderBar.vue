@@ -3,10 +3,21 @@
     <div class="header-left">
       <img src="@/assets/unun_logo_wh.png" alt="Logo" class="logo" />
       <nav class="nav-menu">
-        <a href="/dashboard" class="nav-link">Company</a>
-        <a href="/users" class="nav-link">Admin</a>
+        <!-- 클릭 시 모달 열기 -->
+        <a href="#" @click.prevent="openCreateProgramModal" class="nav-link">Program</a>
+        <a href="#" @click.prevent="openUploadVideoModal" class="nav-link">Video</a>
         <a href="/settings" class="nav-link">Account</a>
       </nav>
+
+      <!-- 프로그램 등록 모달 -->
+      <CreateProgramModal
+        :isOpen="isCreateProgramModalOpen"
+        @close="closeCreateProgramModal"
+      />
+      <UploadVideoModal
+        :isOpen="isUploadVideoModalOpen"
+        @close="closeUploadVideoModal"
+      />
     </div>
 
     <div class="header-right">
@@ -17,21 +28,40 @@
 </template>
 
 <script setup>
-import { useRouter } from 'vue-router';
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import CreateProgramModal from '@/components/CreateProgramModal.vue'
+import UploadVideoModal from '@/components/UploadVideoModal.vue'
 
-const router = useRouter();
+const router = useRouter()
 
-const LOGIN_ROUTE_NAME = 'Login';
-const SIGNUP_ROUTE_NAME = 'SignUp'; // 오타 수정
+const LOGIN_ROUTE_NAME = 'Login'
+const SIGNUP_ROUTE_NAME = 'SignUp'
 
-const goToLogin = () => {
-  router.push({ name: LOGIN_ROUTE_NAME });
-};
+// 라우팅 함수
+const goToLogin = () => router.push({ name: LOGIN_ROUTE_NAME })
+const goToSignUp = () => router.push({ name: SIGNUP_ROUTE_NAME })
 
-const goToSignUp = () => {
-  router.push({ name: SIGNUP_ROUTE_NAME });
-};
+// 모달 상태 제어
+const isCreateProgramModalOpen = ref(false)
+
+const openCreateProgramModal = () => {
+  isCreateProgramModalOpen.value = true
+}
+const closeCreateProgramModal = () => {
+  isCreateProgramModalOpen.value = false
+}
+
+const isUploadVideoModalOpen = ref(false)
+
+const openUploadVideoModal = () => {
+  isUploadVideoModalOpen.value = true
+}
+const closeUploadVideoModal = () => {
+  isUploadVideoModalOpen.value = false
+}
 </script>
+
 
 <style scoped>
 .header {
