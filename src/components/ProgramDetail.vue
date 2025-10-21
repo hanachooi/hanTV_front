@@ -323,8 +323,30 @@ const submitComment = async () => {
   }
 };
 
+const executeGood = async () => {
+  if (!currentEpisodeId.value) return alert("에피소드를 먼저 선택해주세요.");
+
+  const token = localStorage.getItem("access_token");
+  if (!token) return alert("로그인이 필요합니다.");
+
+  try {
+    await axios.post(
+      `${API_BASE_URL}/episode/${currentEpisodeId.value}/likes`,
+      null, // RequestBody 없음
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
+
+    alert("좋아요가 등록되었습니다.");
+
+  } catch (error) {
+    console.error("좋아요 등록 실패:", error);
+    alert("좋아요 등록에 실패했습니다.");
+  }
+};
+
 //////////////////////////////////////////// 수정 해야함 //////////////////////////////////////////
-const executeGood = () => console.log("좋아요 클릭");
 const viewScrap = () => console.log("스크랩 클릭");
 
 const filteredEpisodes = computed(() => {
