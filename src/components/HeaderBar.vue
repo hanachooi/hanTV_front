@@ -4,7 +4,7 @@
       <img src="@/assets/unun_logo_wh.png" alt="Logo" class="logo" />
 
       <!-- 로그인 후 admin이면 nav-menu 노출 -->
-      <nav v-if="isLoggedIn && userRole === 'ADMIN'" class="nav-menu">
+      <nav v-if="isLoggedIn && userRole === 'ROLE_ADMIN'" class="nav-menu">
         <a href="#" @click.prevent="openCreateProgramModal" class="nav-link">Program</a>
         <a href="#" @click.prevent="openUploadVideoModal" class="nav-link">Video</a>
         <a href="/settings" class="nav-link">Account</a>

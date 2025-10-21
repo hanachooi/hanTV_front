@@ -67,8 +67,10 @@ const handleLogin = async () => {
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     });
 
-    const token = response.headers.authorization || response.data.token;
-    if (!token) throw new Error('토큰이 응답에 없습니다.');
+    const tokenWithBearer = response.headers.authorization || response.data.token;
+    if (!tokenWithBearer) throw new Error('토큰이 응답에 없습니다.');
+
+    const token = tokenWithBearer.replace(/^Bearer\s+/i, '');
 
     const payload = parseJwt(token);
     console.log('JWT Payload:', payload);

@@ -55,7 +55,7 @@ import { ref, computed } from 'vue'
 import axios from 'axios'
 
 defineProps({ isOpen: Boolean })
-defineEmits(['close'])
+const emit = defineEmits(['close'])
 
 const title = ref('')
 const description = ref('')
@@ -78,18 +78,31 @@ const handleFileUpload = (e) => {
 }
 
 const submitProgram = async () => {
-  const formData = new FormData()
-  formData.append('title', title.value)
-  formData.append('description', description.value)
-  formData.append('category', selectedCategory.value)
-  formData.append('subCategory', selectedSubCategory.value)
-  formData.append('thumbnailFile', thumbnailFile.value)
+  try {
+    const token = localStorage.getItem('access_token')
+    if (!token) throw new Error('로그인이 필요합니다.')
+    console.log(localStorage.getItem('user_role'))
+    const formData = new FormData()
+    formData.append('title', title.value)
+    formData.append('description', description.value)
+    formData.append('category', selectedCategory.value)
+    formData.append('subCategory', selectedSubCategory.value)
+    formData.append('thumbnailFile', thumbnailFile.value)
 
-  await axios.post('/programs', formData, {
-    headers: { 'Content-Type': 'multipart/form-data' }
-  })
+    await axios.post('http://localhost:8080/programs', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+        Authorization: `Bearer ${token}`
+      }
+    })
 
-  alert('프로그램 등록 완료!')
+    alert('프로그램 등록 완료!')
+    // 모달 닫기
+    emit('close')
+  } catch (error) {
+    console.error('프로그램 등록 실패:', error.response ? error.response.data : error.message)
+    alert('프로그램 등록 실패! 관리자 권한 또는 입력 정보를 확인해주세요.')
+  }
 }
 </script>
 
