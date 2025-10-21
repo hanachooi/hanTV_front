@@ -39,6 +39,7 @@
               <span>조회수 1,150</span>
             </div>
           </div>
+
           <div class="movie-utility">
             <a
               href="#"
@@ -46,10 +47,20 @@
               @click.prevent="executeGood"
               rel="nofollow"
             >
-              ❤️ <span>좋아요<em>0</em></span>
+              <span class="utility-icon">♡</span>
+              <span>좋아요 <em>0</em></span>
+            </a>
+            <a href="#" @click.prevent="executeShare" rel="nofollow">
+              <span class="utility-icon">⤳</span>
+              <span>공유</span>
+            </a>
+            <a href="#" @click.prevent="executeReport" rel="nofollow">
+              <span class="utility-icon">⚑</span>
+              <span>신고</span>
             </a>
             <a href="#" @click.prevent="viewScrap" rel="nofollow">
-              📘 <span>스크랩</span>
+              <span class="utility-icon">⚹</span>
+              <span>스크랩</span>
             </a>
           </div>
         </div>
@@ -312,7 +323,6 @@ const submitComment = async () => {
   }
 };
 
-
 //////////////////////////////////////////// 수정 해야함 //////////////////////////////////////////
 const executeGood = () => console.log("좋아요 클릭");
 const viewScrap = () => console.log("스크랩 클릭");
@@ -439,6 +449,7 @@ onMounted(() => fetchProgramDetail(programId.value));
 .movie-header h2 {
   font-family: "Bold", sans-serif;
   font-size: 1.5rem;
+  color: white;
   margin: 0;
 }
 
@@ -450,16 +461,39 @@ onMounted(() => fetchProgramDetail(programId.value));
 
 .movie-utility {
   display: flex;
-  gap: 20px;
+  /* ⭐ 수정: 버튼(a 태그) 사이의 간격을 넓힙니다. (스크린샷에 맞춰 30px로 설정) */
+  gap: 30px; 
+  margin-right: 30px;
 }
 
 .movie-utility a {
+  /* 아이콘/텍스트를 세로로 배열 */
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  flex-direction: column; 
+  align-items: center; /* 가로 중앙 정렬 */
+  
   color: #fff;
   text-decoration: none;
   font-size: 0.8rem;
+  transition: color 0.2s;
+}
+
+/* ⭐ 수정된 아이콘 스타일링: 아이콘 정렬을 방해했던 마진을 제거합니다. ⭐ */
+.movie-utility .utility-icon {
+  font-size: 1.2rem; /* 아이콘 크기는 유지 */
+  margin-bottom: 3px; /* 아이콘과 텍스트 간 간격 유지 */
+  margin-right: 0; /* 🚨 중요: 아이콘을 밀어내던 마진을 제거하여 중앙 정렬을 복구 */
+  line-height: 1; 
+  color: #fff; 
+  font-weight: normal;
+}
+
+/* 텍스트 스타일링 */
+.movie-utility a span {
+    display: block; 
+    font-size: 0.8rem;
+    margin-top: 0;
+    color: #f0f0f0;
 }
 
 /* ❌ movie-utility a svg { ... } 섹션은 제거합니다 */
@@ -473,6 +507,7 @@ onMounted(() => fetchProgramDetail(programId.value));
 .movie-posted .summary h2 {
   font-family: "Bold", sans-serif;
   font-size: 1.3rem;
+  color: white;
   margin: 0 0 10px 0;
 }
 
@@ -490,6 +525,7 @@ onMounted(() => fetchProgramDetail(programId.value));
 .comment-section {
   margin-bottom: 40px;
   padding-bottom: 20px;
+  color: white;
   border-bottom: 1px solid #333;
 }
 
@@ -572,6 +608,7 @@ onMounted(() => fetchProgramDetail(programId.value));
 .movie-episode-header h2 {
   font-family: "Bold", sans-serif;
   font-size: 1.3rem;
+  color: white;
   margin: 0;
 }
 
