@@ -25,10 +25,9 @@
       </li>
       <li>
         <a
-          href="javascript:void(0)"
+          href="/likes/my"
           class="nav-link top-level-menu"
           :class="{ 'active-menu': currentMenu === '인기영상' }"
-          @click="selectMenu('인기영상', null)"
         >
           <img src="@/assets/star-icon.png" alt="인기영상" class="icon" />
           인기영상
