@@ -3,27 +3,46 @@
     <div class="modal-container">
       <div class="modal-header">
         <h5>새 비디오 업로드</h5>
-        <button class="close-btn" @click="$emit('close')">&times;</button>
+        <button class="close-btn" @click="emit('close')">&times;</button>
       </div>
 
       <div class="modal-body">
         <form @submit.prevent="submitVideo">
           
+          <!-- 비디오 파일 -->
           <div class="form-group">
             <label>비디오 파일</label>
             <input type="file" @change="handleFileUpload" accept="video/*" required />
           </div>
 
+          <!-- 프로그램 선택 -->
           <div class="form-group">
-            <label>프로그램 ID (program_id)</label>
-            <input v-model.number="programId" type="number" required placeholder="영상이 속할 프로그램 ID 입력" />
+            <label>프로그램 선택</label>
+            <input 
+              type="text" 
+              v-model="programSearch" 
+              placeholder="프로그램 검색" 
+              @input="filterPrograms"
+              autocomplete="off"
+            />
+            <ul v-if="filteredPrograms.length" class="dropdown">
+              <li 
+                v-for="program in filteredPrograms" 
+                :key="program.id" 
+                @click="selectProgram(program)"
+              >
+                {{ program.title }}
+              </li>
+            </ul>
           </div>
 
+          <!-- 비디오 제목 -->
           <div class="form-group">
             <label>비디오 제목</label>
             <input v-model="title" type="text" required />
           </div>
 
+          <!-- 에피소드 번호 -->
           <div class="form-group">
             <label>에피소드 번호</label>
             <input v-model.number="episodeNumber" type="number" required min="1" />
@@ -39,53 +58,79 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, watch, onMounted } from 'vue';
 import axios from 'axios';
 
-// Props 정의: 모달의 열림 상태를 부모 컴포넌트로부터 받음
-const props = defineProps({ 
-  isOpen: Boolean 
-});
-// Emits 정의: 모달을 닫을 때 부모 컴포넌트로 이벤트를 전달
+const props = defineProps({ isOpen: Boolean });
 const emit = defineEmits(['close']);
 
-// 폼 데이터 상태
 const file = ref(null);
-const programId = ref(null); // Long 타입이므로 null로 초기화
+const programId = ref(null);
 const title = ref('');
-const episodeNumber = ref(null); // int 타입이므로 null로 초기화
+const episodeNumber = ref(null);
 
-// 로딩 상태
+const programs = ref([]);
+const programSearch = ref('');
+const filteredPrograms = ref([]);
+
 const isUploading = ref(false);
 
-// 폼 초기화 함수
+// 폼 초기화
 const resetForm = () => {
-    file.value = null;
-    programId.value = null;
-    title.value = '';
-    episodeNumber.value = null;
-    isUploading.value = false;
-    // 파일 input 필드를 수동으로 초기화 (중요)
-    const fileInput = document.querySelector('input[type="file"]');
-    if (fileInput) {
-        fileInput.value = '';
-    }
+  file.value = null;
+  programId.value = null;
+  title.value = '';
+  episodeNumber.value = null;
+  programSearch.value = '';
+  filteredPrograms.value = [];
+  const fileInput = document.querySelector('input[type="file"]');
+  if (fileInput) fileInput.value = '';
 }
 
-// isOpen 상태 감시: 모달이 열릴 때마다 폼 초기화
-watch(() => props.isOpen, (newVal) => {
-    if (newVal) {
-        resetForm();
-    }
+// 모달 열리면 초기화 + 프로그램 목록 로드
+watch(() => props.isOpen, async (val) => {
+  if (val) {
+    resetForm();
+    await fetchPrograms();
+  }
 });
 
+// 프로그램 목록 가져오기
+const fetchPrograms = async () => {
+  try {
+    const token = localStorage.getItem('access_token');
+    const response = await axios.get('http://localhost:8080/programs/summary', {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+    console.log(response.data);
+    programs.value = response.data;
+    filteredPrograms.value = [...programs.value];
+  } catch (err) {
+    console.error('프로그램 목록 로드 실패:', err);
+  }
+}
 
-// 파일 선택 핸들러: @RequestParam("file") 매핑
-const handleFileUpload = (e) => {
-  file.value = e.target.files[0];
-};
+// 입력 필터링
+const filterPrograms = () => {
+  const search = programSearch.value.toLowerCase();
+  filteredPrograms.value = programs.value.filter(p => 
+    p.title.toLowerCase().includes(search)
+  );
+}
 
-// 폼 제출 핸들러: @PostMapping("/videos") 요청
+// 프로그램 선택
+const selectProgram = (program) => {
+  programId.value = program.id;
+  programSearch.value = program.title;
+  filteredPrograms.value = [];
+}
+
+// 파일 선택
+const handleFileUpload = (e) => file.value = e.target.files[0];
+
+// 제출
 const submitVideo = async () => {
   if (!file.value || !programId.value || !title.value || !episodeNumber.value) {
     alert('모든 필수 정보를 입력해주세요.');
@@ -93,43 +138,32 @@ const submitVideo = async () => {
   }
 
   const formData = new FormData();
-  // @RequestParam("file")
   formData.append('file', file.value);
-  // @RequestParam("program_id")
-  formData.append('program_id', programId.value); 
-  // @RequestParam("title")
+  formData.append('program_id', programId.value);
   formData.append('title', title.value);
-  // @RequestParam("episodeNumber")
   formData.append('episodeNumber', episodeNumber.value);
-  // 참고: @AuthenticationPrincipal user는 백엔드에서 자동 처리되므로, 클라이언트에서 보낼 필요 없습니다.
 
   isUploading.value = true;
 
   try {
-    await axios.post('/videos', formData, {
+    const token = localStorage.getItem('access_token');
+    await axios.post('http://localhost:8080/videos', formData, {
       headers: {
-        // 파일 전송 시 Content-Type은 'multipart/form-data'여야 하지만, 
-        // FormData를 사용할 경우 대부분 axios가 자동으로 설정합니다.
-        // 명시적으로 작성하지 않아도 됩니다. (작성하면 오히려 문제 발생 가능성 있음)
-      },
-      // 업로드 진행률을 표시하려면 onUploadProgress를 추가합니다.
-      // onUploadProgress: (progressEvent) => {
-      //   const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-      //   console.log(`Upload Progress: ${percentCompleted}%`);
-      // }
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'multipart/form-data'
+      }
     });
-
     alert('비디오 업로드 완료!');
-    emit('close'); // 성공 시 모달 닫기
-    
-  } catch (error) {
-    console.error('비디오 업로드 실패:', error);
-    alert(`비디오 업로드 실패: ${error.response?.data || error.message}`);
+    emit('close');
+  } catch (err) {
+    console.error('업로드 실패:', err);
+    alert(`업로드 실패: ${err.response?.data || err.message}`);
   } finally {
     isUploading.value = false;
   }
-};
+}
 </script>
+
 
 <style scoped>
 /* 이전 모달과 일관된 어두운 스타일 */
@@ -248,6 +282,30 @@ const submitVideo = async () => {
 .submit-btn:disabled {
     background-color: #555;
     cursor: not-allowed;
+}
+
+.dropdown {
+  background-color: #3b3b3b;
+  color: #f0f0f0;
+  border: 1px solid #555;
+  border-radius: 4px;
+  max-height: 150px;
+  overflow-y: auto;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  position: absolute;
+  width: 100%;
+  z-index: 1000;
+}
+
+.dropdown li {
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.dropdown li:hover {
+  background-color: #555;
 }
 
 @keyframes fadeIn {
